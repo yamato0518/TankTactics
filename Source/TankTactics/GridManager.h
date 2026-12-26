@@ -43,7 +43,8 @@ private:
 	void DrawGrid(); //Gridの描画
 	void ShowReachableCells(const GridPos& Start, int32 MovePoint); //移動可能マスの描画
 
+	void TestWorldToGrid(); //World座標からGrid座標への変換テスト
 public:
 	FVector GridToWorld(int32 Row, int32 Col) const; //Gridをワールド座標に変換
-
+	bool WorldToGrid(const FVector& World, int32& OutRow, int32& OutCol) const; //ワールド座標をGridに変換
 };

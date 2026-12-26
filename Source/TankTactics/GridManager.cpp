@@ -23,6 +23,8 @@ void AGridManager::BeginPlay()
 	
 	DrawGrid();
 	ShowReachableCells({ 0, 0 }, 3); //例として、(0,0)から移動可能なマスを表示
+
+	TestWorldToGrid();
 }
 
 // Called every frame
@@ -56,9 +58,51 @@ void AGridManager::ShowReachableCells(const GridPos& Start, int32 MovePoint)
 	}
 }
 
+void AGridManager::TestWorldToGrid()
+{
+	bool bAllOk = true;
+
+	for (int32 Row = 0; Row < GridRows; Row++)
+	{
+		for (int32 Col = 0; Col < GridColumns; Col++)
+		{
+			int32 OutRow = -1;
+			int32 OutCol = -1;
+
+			const FVector World = GridToWorld(Row, Col);
+			const bool bFound = WorldToGrid(World, OutRow, OutCol);
+
+			if (!bFound || OutRow != Row || OutCol != Col)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("不一致: (%d, %d) -> (%d, %d) 見つかった=%d"),
+					Row, Col, OutRow, OutCol, bFound ? 1 : 0);
+				bAllOk = false;
+			}
+		}
+	}
+	if (bAllOk)
+	{
+		UE_LOG(LogTemp, Log, TEXT("WorldToGrid test passed"));
+	}
+}
+
 FVector AGridManager::GridToWorld(int32 Row, int32 Col) const
 {
 	const float Half = CellSize / 2.0f;
 	return GetActorLocation() + FVector(Row * CellSize + Half, Col * CellSize + Half, 0.0f);
+}
+
+bool AGridManager::WorldToGrid(const FVector& World, int32& OutRow, int32& OutCol) const
+{
+	int32 Row = FMath::FloorToInt((World.X - GetActorLocation().X) / CellSize);
+	int32 Col = FMath::FloorToInt((World.Y - GetActorLocation().Y) / CellSize);
+
+	if(Row >= 0 && Row < GridRows && Col >= 0 && Col < GridColumns)
+	{
+		OutRow = Row;
+		OutCol = Col;
+		return true;
+	}
+	return false;
 }
 
