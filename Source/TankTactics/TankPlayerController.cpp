@@ -76,8 +76,15 @@ void ATankPlayerController::OnMouseClick()
 			FVector PlaneNormal(0.0f, 0.0f, 1.0f);
 			FVector HitLocation = FMath::LinePlaneIntersection(MouseWorldLocation, EndLocation, PlanePoint, PlaneNormal);
 
-			UE_LOG(LogTemp, Warning, TEXT("Hit Location: %s"), *HitLocation.ToString());
+			UE_LOG(LogTemp, Warning, TEXT("Mouse Clicked at World Location: %s"), *HitLocation.ToString());
 
+			int32 Row = -1;
+			int32 Col = -1;
+			if (GridManager->WorldToGrid(HitLocation, Row, Col))
+			{
+				GridManager->HighlightCell(Row, Col);
+				UE_LOG(LogTemp, Warning, TEXT("Grid Position: Row=%d, Col=%d"), Row, Col);
+			}
 		}
 	}
 }

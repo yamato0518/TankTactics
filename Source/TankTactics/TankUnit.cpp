@@ -47,3 +47,9 @@ void ATankUnit::Tick(float DeltaTime)
 
 }
 
+void ATankUnit::SetGridPosition(int32 NewRow, int32 NewCol)
+{
+	Row = NewRow;
+	Col = NewCol;
+}
+

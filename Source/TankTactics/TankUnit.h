@@ -41,4 +41,9 @@ public:
 	int32 Row = 0;
 	UPROPERTY(EditAnywhere)
 	int32 Col = 0;
+
+	UPROPERTY(EditAnywhere)
+	int32 MovePoint = 3;
+
+	void SetGridPosition(int32 NewRow, int32 NewCol);
 };

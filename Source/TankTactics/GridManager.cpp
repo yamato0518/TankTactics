@@ -9,7 +9,7 @@
 AGridManager::AGridManager()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
 
 }
 
@@ -22,15 +22,16 @@ void AGridManager::BeginPlay()
 	BlockedCells[0][1] = true;
 	
 	DrawGrid();
-	ShowReachableCells({ 0, 0 }, 3); //例として、(0,0)から移動可能なマスを表示
-
-	TestWorldToGrid();
+	
+	SetReachableCells(GetReachableCells(GridPos{ 0, 0 }, 3));
 }
 
 // Called every frame
 void AGridManager::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	DrawReachableCells();
 }
 
 void AGridManager::DrawGrid()
@@ -46,15 +47,25 @@ void AGridManager::DrawGrid()
 	}
 }
 
-void AGridManager::ShowReachableCells(const GridPos& Start, int32 MovePoint)
+void AGridManager::ShowReachableCells()
 {
-	std::vector<GridPos> ReachableCells = GridSearch::CalcReachable(GridRows, GridColumns, BlockedCells, Start, MovePoint);
+	std::vector<GridPos> Cells = GetReachableCells(GridPos{ 0, 0 }, 3);
 
-	for (int i = 0; i < ReachableCells.size(); i++)
+	for (int i = 0; i < Cells.size(); i++)
+	{
+		const GridPos& Cell = Cells[i];
+		FVector Extent(CellSize / 2.0f, CellSize / 2.0f, 1.0f);
+		DrawDebugSolidBox(GetWorld(), GridToWorld(Cell.Row, Cell.Col), Extent, FColor::Blue, true, -1.0f, 0);
+	}
+}
+
+void AGridManager::DrawReachableCells()
+{
+	for(int i = 0; i < ReachableCells.size(); i++)
 	{
 		const GridPos& Cell = ReachableCells[i];
 		FVector Extent(CellSize / 2.0f, CellSize / 2.0f, 1.0f);
-		DrawDebugSolidBox(GetWorld(), GridToWorld(Cell.Row, Cell.Col), Extent, FColor::Blue, true, -1.0f, 0);
+		DrawDebugSolidBox(GetWorld(), GridToWorld(Cell.Row, Cell.Col), Extent, FColor::Blue, false, 0.5f, 0);
 	}
 }
 
@@ -104,5 +115,26 @@ bool AGridManager::WorldToGrid(const FVector& World, int32& OutRow, int32& OutCo
 		return true;
 	}
 	return false;
+}
+
+void AGridManager::HighlightCell(int32 Row, int32 Col)
+{
+	FVector Extent(CellSize / 2.0f, CellSize / 2.0f, 1.0f);
+	DrawDebugSolidBox(GetWorld(), GridToWorld(Row, Col), Extent, FColor::Yellow, false, 1.0f, 0);
+}
+
+void AGridManager::SetReachableCells(const std::vector<GridPos>& Cells)
+{
+	ReachableCells = Cells;
+}
+
+std::vector<GridPos> AGridManager::GetReachableCells(const GridPos& Start, int32 Movepoint) const
+{
+	return GridSearch::CalcReachable(GridRows, GridColumns, BlockedCells, Start, Movepoint);
+}
+
+void AGridManager::ClearReachableCells()
+{
+	ReachableCells.clear();
 }
 
